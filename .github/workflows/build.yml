@@ -1,0 +1,108 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Push each image by digest before testing it
+        type: boolean
+        required: true
+
+# No permissions here: the calling workflow decides them.
+
+env:
+  IMAGE: ghcr.io/timswinkels/mise-devcontainer
+
+jobs:
+  build:
+    name: ${{ matrix.distro }} ${{ matrix.arch }}
+    timeout-minutes: 30
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [ubuntu, debian, fedora]
+        arch: [amd64, arm64]
+    env:
+      DISTRO: ${{ matrix.distro }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the dev container CLI
+        run: npm install -g @devcontainers/cli@0.86.1
+
+      - name: Set up Buildx
+        if: inputs.publish
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to the registry
+        if: inputs.publish
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build
+        id: build
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          mise_version=$(sed -n 's|^FROM ghcr\.io/jdx/mise:\([^@ ]*\).*|\1|p' Dockerfile)
+          test -n "$mise_version"
+
+          options=(
+            --pull
+            --build-arg "DISTRO=$DISTRO"
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            --label "org.opencontainers.image.revision=$GITHUB_SHA"
+            --label "io.github.timswinkels.mise-devcontainer.mise-version=$mise_version"
+          )
+
+          if [ "$PUBLISH" = true ]; then
+            # Without provenance, the pushed digest is the platform digest under the tag.
+            docker buildx build "${options[@]}" --provenance=false --sbom=false \
+              --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true" \
+              --metadata-file "$RUNNER_TEMP/metadata.json" .
+            digest=$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/metadata.json")
+            ref="$IMAGE@$digest"
+            docker pull "$ref"
+            echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          else
+            ref="$IMAGE:$DISTRO"
+            docker build "${options[@]}" --tag "$ref" .
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        env:
+          REF: ${{ steps.build.outputs.ref }}
+        run: test/smoke.sh "$REF"
+
+      - name: Dev container test
+        env:
+          REF: ${{ steps.build.outputs.ref }}
+          # The docker-container builder cannot see locally loaded images.
+          BUILDX_BUILDER: default
+        run: test/devcontainer.sh "$REF"
+
+      - name: Save the digest
+        if: inputs.publish
+        env:
+          REF: ${{ steps.build.outputs.ref }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          version=$(docker run --rm "$REF" sh -c '. /etc/os-release && echo "$VERSION_ID"')
+          test -n "$version"
+          echo "$DIGEST $version" > "$RUNNER_TEMP/digest.txt"
+
+      - name: Upload the digest
+        if: inputs.publish
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digests-${{ matrix.distro }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digest.txt
+          if-no-files-found: error
+          overwrite: true

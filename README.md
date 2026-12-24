@@ -1,0 +1,195 @@
+# mise-devcontainer
+
+Small dev container images with [mise](https://mise.jdx.dev) and nothing you could add later yourself. Use them for any project that lists its tools in `mise.toml`, for `linux/amd64` and `linux/arm64`.
+
+## Start in one minute
+
+Add two files to your project.
+
+`.devcontainer/devcontainer.json`:
+
+```json
+{
+  "image": "ghcr.io/timswinkels/mise-devcontainer:ubuntu",
+  "postCreateCommand": "mise install"
+}
+```
+
+`mise.toml`:
+
+```toml
+[tools]
+jq = "latest"
+```
+
+Open the project in your editor and choose to reopen it in the container. Or use the [dev container CLI](https://github.com/devcontainers/cli):
+
+```sh
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . jq --version
+```
+
+`mise install` [trusts the project](#trust), so only do this with projects you trust. The complete example is in [`examples/basic`](examples/basic).
+
+## Images
+
+All tags are on `ghcr.io/timswinkels/mise-devcontainer`.
+
+| Distro | Rolling tag | Version tag | Distro support ends |
+|---|---|---|---|
+| Ubuntu 26.04 LTS | `ubuntu` | `ubuntu-26.04` | May 2031 |
+| Debian 13 | `debian` | `debian-13` | 9 August 2028 (long term support: 30 June 2030) |
+| Fedora 45 | `fedora` | `fedora-45` | 8 December 2027 |
+
+- A rolling tag moves to a newer distro version when the maintainers choose to. A version tag stays on its distro version.
+- Both get rebuilt every week.
+- To pin one build, use a dated tag such as `ubuntu-26.04-20270105.12.1` (date, run number, attempt). It is never reused.
+- There is no `latest` tag. You choose the distro.
+
+## What is inside
+
+- mise, with its default settings. The mise shims folder is on the path, so installed tools are found in every shell and in lifecycle commands.
+- Only the packages `mise install` needs: `ca-certificates`, `curl`, `git` and `libatomic`.
+- The user `vscode` (ID 1000), without `sudo` access.
+- Only official images as sources: the Docker Official Images for Ubuntu, Debian and Fedora, and `ghcr.io/jdx/mise` from the mise project.
+
+## Keep tools in a volume
+
+Without a volume, a rebuild downloads your tools again. Add this to `devcontainer.json`:
+
+```json
+{
+  "image": "ghcr.io/timswinkels/mise-devcontainer:ubuntu",
+  "mounts": ["source=mise-data-ubuntu,target=/home/vscode/.local/share/mise,type=volume"],
+  "postCreateCommand": "mise install"
+}
+```
+
+- Use one volume for each distro, because tools can depend on system libraries.
+- On Linux, dev container tools can change the ID of `vscode` to match yours. A volume filled under another ID is then not writable. Remove it with `docker volume rm mise-data-ubuntu`, after removing the containers that use it.
+
+## Add features
+
+[Dev container features](https://containers.dev/features) work as usual:
+
+```json
+{
+  "image": "ghcr.io/timswinkels/mise-devcontainer:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "mise install"
+}
+```
+
+On Fedora, check that a feature supports `dnf`. Many support only `apt`, including the GitHub CLI feature above.
+
+## Get `sudo`
+
+The images give `vscode` no `sudo` access. The official [`common-utils`](https://github.com/devcontainers/features/tree/main/src/common-utils) feature adds it, on all three distros:
+
+```json
+{
+  "image": "ghcr.io/timswinkels/mise-devcontainer:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": false,
+      "installOhMyZsh": false,
+      "upgradePackages": false
+    }
+  }
+}
+```
+
+The feature also installs a set of command line tools. Leave out the three options if you want zsh and upgraded packages too.
+
+## Add packages
+
+For a compiler or a system library, build your own image on top. Switch to `root` to install, then back to `vscode`.
+
+`.devcontainer/Dockerfile` on Ubuntu or Debian:
+
+```dockerfile
+FROM ghcr.io/timswinkels/mise-devcontainer:ubuntu
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+USER vscode
+```
+
+On Fedora:
+
+```dockerfile
+FROM ghcr.io/timswinkels/mise-devcontainer:fedora
+USER root
+RUN dnf install -y --setopt=install_weak_deps=False gcc make \
+    && dnf clean all
+USER vscode
+```
+
+Then use it in `.devcontainer/devcontainer.json`:
+
+```json
+{
+  "build": { "dockerfile": "Dockerfile" },
+  "postCreateCommand": "mise install"
+}
+```
+
+## Activate mise in your shell
+
+Installed tools work without this. But `[env]` values in `mise.toml` only reach tools that mise runs, not your shell itself. To get them in interactive bash shells too:
+
+```json
+{
+  "image": "ghcr.io/timswinkels/mise-devcontainer:ubuntu",
+  "postCreateCommand": "mise install && echo 'eval \"$(mise activate bash)\"' >> ~/.bashrc"
+}
+```
+
+## Trust
+
+The images trust no project in advance and keep mise's default behavior:
+
+- Commands such as `mise env` refuse a `mise.toml` with an `[env]` section until you run `mise trust`.
+- `mise install` is different. It trusts the project's configuration itself, and hooks in that file then run.
+
+So run `mise install`, also through `postCreateCommand`, only in projects you trust. For stricter checks, set `MISE_PARANOID`:
+
+```json
+{
+  "image": "ghcr.io/timswinkels/mise-devcontainer:ubuntu",
+  "containerEnv": { "MISE_PARANOID": "1" }
+}
+```
+
+`mise install` then refuses an untrusted `mise.toml` too. Leave it out of `postCreateCommand`, and run `mise trust` and then `mise install` in the container yourself.
+
+## Updates
+
+- All images are rebuilt, tested and published every week, with current base images and distro packages.
+- New versions of mise and the GitHub Actions arrive as pull requests. Nothing is merged automatically.
+- New distro versions are added by hand.
+
+Your computer keeps the image it already has. To get the newest one, pull the tag and then rebuild your container:
+
+```sh
+docker pull ghcr.io/timswinkels/mise-devcontainer:ubuntu
+```
+
+## Left out on purpose
+
+`sudo` access, SSH agent setup, other command line tools, compilers, language runtimes, Docker in Docker and Docker outside of Docker, editors, agent tools, zsh themes, custom mise settings, Alpine and Arch Linux (its official image has no ARM64 version). Add what you need through `mise.toml`, a feature or your own Dockerfile.
+
+## For maintainers
+
+Pushing and merging start no builds.
+
+- **Test a pull request:** add the label `build`. All six combinations of distro and architecture are built and tested, and nothing is published. To test again after a new push, remove the label and add it again.
+- **Publish:** `publish.yml` runs every week. To publish now, start it by hand on `main` from the Actions tab.
+- **Schedule turned off:** GitHub turns off scheduled workflows after 60 days without activity in the repository. Turn it back on in the Actions tab by selecting the publish workflow and choosing **Enable workflow**.
+
+## License
+
+[MIT](LICENSE)

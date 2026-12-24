@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    # Maintainers choose distro versions by hand.
+    ignore:
+      - dependency-name: ubuntu
+      - dependency-name: debian
+      - dependency-name: fedora
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

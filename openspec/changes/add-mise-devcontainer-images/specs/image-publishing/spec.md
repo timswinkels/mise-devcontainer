@@ -96,7 +96,7 @@ New versions of mise and the GitHub Actions SHALL be proposed as pull requests. 
 
 #### Scenario: New mise release
 
-- **WHEN** a mise image that is at least three days old is newer than the one in use at the weekly check
+- **WHEN** a newer mise image than the one in use exists at the weekly check
 - **THEN** a pull request proposes the new version
 
 #### Scenario: New distro version

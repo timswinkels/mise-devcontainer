@@ -71,7 +71,8 @@ Write a literal `FROM` line for each distro (`base-ubuntu`, `base-debian`, `base
 
   - Ubuntu and Debian: `ca-certificates curl git libatomic1`
   - Fedora: `git-core libatomic`. Its base image already has certificates and `curl`.
-  - Not needed, so left out: `less openssh-client procps sudo unzip xz-utils` and their Fedora equivalents. mise unpacks zip and xz archives itself.
+  - Dependencies of these packages are fine.
+  - Not needed, so not installed by name: `less openssh-client procps sudo unzip xz-utils` and their Fedora equivalents. mise unpacks zip and xz archives itself.
   - Install without recommended or weak packages. Remove package lists and caches in the same layer.
 
 ### 5. Keep mise's own settings and folders
@@ -95,7 +96,7 @@ Set `PATH` with `ENV`, and add `/etc/profile.d/mise.sh`.
 Create `vscode` with ID 1000 and set the `devcontainer.metadata` label with `remoteUser`. Ubuntu already has a user named `ubuntu` with ID 1000, so remove that user first.
 
 - **Why:** This is the name that dev container users and features expect.
-- **End both targets with `USER vscode`**, so that a plain `docker run` also uses this user. The README notes that a Dockerfile based on these images needs `USER root` to install packages.
+- **End the Dockerfile with `USER vscode`**, so that a plain `docker run` also uses this user. The README notes that a Dockerfile based on these images needs `USER root` to install packages.
 - **No `sudo`:** mise does not need it. Users who want to install system packages can use a feature, a Dockerfile with `USER root`, or set `remoteUser` to `root`. The Fedora base image already contains `sudo`, but the image does not give `vscode` access to it.
 - **On Linux the ID can change.** GitHub runners do not use ID 1000, so dev container tests there must check the user name, not the ID.
 
@@ -130,7 +131,6 @@ The image does not trust any project in advance, and it does not make mise stric
 - **Why:** It is built into GitHub, so there is no app to install.
 - **Settings:** Check mise and GitHub Actions weekly. Ignore version changes for `ubuntu`, `debian` and `fedora`. Dependabot could otherwise propose a short-term Ubuntu release or the Fedora development version, which already has the tag `fedora:46`.
 - Base images use version tags without a digest, so the weekly rebuild picks up new patches.
-- Dependabot waits three days before it proposes a new version. This is its default, so `dependabot.yml` does not set `cooldown`.
 
 ### 11. Run the work with Sonnet subagents
 

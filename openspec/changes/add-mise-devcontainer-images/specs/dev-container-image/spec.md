@@ -71,7 +71,7 @@ Images SHALL leave mise's settings at their defaults. They MUST NOT set `MISE_*`
 
 ### Requirement: Images contain only what mise needs
 
-A package SHALL be added to the base image only if `mise` or `mise install` fails without it. Images MUST NOT add Docker, a compiler, language runtimes, editors, agent tools, `sudo` or an SSH client.
+A package SHALL be added to the base image only if `mise` or `mise install` fails without it. Packages that it depends on are allowed. Apart from those, images MUST NOT add Docker, a compiler, language runtimes, editors, agent tools, `sudo` or an SSH client.
 
 #### Scenario: Only the listed packages are requested
 
