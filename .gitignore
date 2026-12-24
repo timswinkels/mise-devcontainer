@@ -1,0 +1,6 @@
+.DS_Store
+# Local agent setup (OpenSpec skills, Claude Code agents and settings)
+.claude/
+.agents/
+# Temporary test workspaces
+test/.tmp/

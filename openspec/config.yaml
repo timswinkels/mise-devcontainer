@@ -1,0 +1,13 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  This repo ships small dev container images with mise and nothing else that a user could add later.
+  Use official images only: Docker Official Images for the distros, and the mise project's own image for mise. Never use a community image.
+  Every image must work on Ubuntu, Debian and Fedora, on linux/amd64 and linux/arm64.
+  Stick to defaults. Personal preferences belong in the user's own configuration, not in the image.
+  Change a default only when mise does not work in a dev container without it, and write down why.
+  Add a package only if `mise` or `mise install` fails without it. Everything else is already in the base image or is up to the user.
+  Stay language neutral. No setting, example or document should favor one programming language.
+  When in doubt, leave it out: extra tools belong in mise.toml or in a dev container feature.
+  Write in plain language. Do not use em dashes.
