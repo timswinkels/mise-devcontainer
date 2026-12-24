@@ -4,14 +4,14 @@ Files listed in a group belong to that group. An agent must not edit files from 
 
 ## 0. Preparation (Wave 0, lead session with Tim)
 
-- [x] 0.1 Install the missing check tools with `brew install shellcheck actionlint`. Verify that both print a version.
+- [x] 0.1 Install the check tools `shellcheck` and `arbitre` with `mise install`. The versions are in `mise.toml`. Verify that both print a version.
 - [ ] 0.2 Commit `.gitignore` and `openspec/` to `main` and push, with Tim's approval. The GitHub repository is empty, and a pull request needs an existing `main` branch to merge into. Verify that `git ls-remote origin main` prints a commit, and that `.claude/` and `.agents/` are not in it.
 
 ## 1. Image and tests (Wave 1, one implementer)
 
 Files: `Dockerfile`, `.dockerignore`, `scripts/`, `test/`
 
-- [x] 1.1 Check the tools on this computer: `docker`, `docker buildx version`, `devcontainer`, `shellcheck` and `actionlint`. Verify that each one prints a version. If one is missing, report it to the lead session and stop.
+- [x] 1.1 Check the tools on this computer: `docker`, `docker buildx version`, `devcontainer`, `shellcheck` and `arbitre`. Verify that each one prints a version. If one is missing, report it to the lead session and stop.
 - [x] 1.2 Write `scripts/install-packages.sh` for apt and dnf, using the package lists in design decision 4. Verify that `shellcheck` reports no problems and that an unknown distro exits with an error.
 - [x] 1.3 Write the `Dockerfile` with three base stages, all from official images, the mise stage and one final stage, following design decisions 1 to 8. Tag local builds with their published names (design decision 12). Verify that all three images build.
 - [x] 1.4 Write `test/smoke.sh <image>` to cover the scenarios in `specs/dev-container-image/spec.md` that need only Docker: user ID 1000, no `sudo` access, excluded tools, default mise settings, path in each shell type, mise install, volume use, and trust. Use a small tool, such as `jq`, for the path, volume and trust checks. Test the install itself with several unrelated tools: `node`, `python`, `go` and `terraform`, all at their latest version, and one tool from a plugin (`vfox:mise-plugins/vfox-yarn`). Do not pass `CI` into the container, because it turns off the mise trust check. Verify that it passes for all three images, and fails against plain `debian:13-slim`.
@@ -23,7 +23,7 @@ Files: `Dockerfile`, `.dockerignore`, `scripts/`, `test/`
 
 Files: `.github/`
 
-- [x] 2.1 Write the reusable workflow `.github/workflows/build.yml` and `pull-request.yml`, which calls it only when the label `build` is added to a pull request. Build and test three distros on two native runners. Set `BUILDX_BUILDER: default` on the step that runs `test/devcontainer.sh`. Verify that `actionlint` reports no problems, and that opening or updating a pull request, or adding another label, starts no build job.
+- [x] 2.1 Write the reusable workflow `.github/workflows/build.yml` and `pull-request.yml`, which calls it only when the label `build` is added to a pull request. Build and test three distros on two native runners. Set `BUILDX_BUILDER: default` on the step that runs `test/devcontainer.sh`. Verify that `arbitre` finds no mistakes in the workflows (its advice about a lock file, concurrency and a longer cooldown is not followed on purpose), and that opening or updating a pull request, or adding another label, starts no build job.
 - [x] 2.2 Write `publish.yml` for a weekly schedule and manual runs, not for pushes to `main`, with one `concurrency` group. Push images by digest without provenance, pull and test those digests, and pass them on as artifacts, following design decision 9. Then create all tags in one final job that needs every build job. Verify by review that no step before the final job creates a tag, and that the final job cannot run after a failed test.
 - [x] 2.3 In the final job, compare `GITHUB_SHA` with the result of `git ls-remote` for `refs/heads/main` before creating tags. If they differ, skip tagging and print a notice. Verify the comparison locally with a matching and a different commit.
 - [x] 2.4 Set read-only permissions by default and `packages: write` only in `publish.yml`. Pin every action to a full commit ID. Verify that no job triggered by a pull request can write packages.
