@@ -1,0 +1,21 @@
+#!/bin/sh
+# Installs the packages that 'mise' and 'mise install' fail without.
+set -eu
+
+distro=${1:-}
+case "$distro" in
+  ubuntu | debian)
+    apt-get update
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ca-certificates curl git libatomic1
+    rm -rf /var/lib/apt/lists/*
+    ;;
+  fedora)
+    dnf install -y --setopt=install_weak_deps=False git-core libatomic
+    dnf clean all
+    ;;
+  *)
+    echo "unknown distro: '$distro' (use ubuntu, debian or fedora)" >&2
+    exit 1
+    ;;
+esac
