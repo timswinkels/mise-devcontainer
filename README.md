@@ -109,7 +109,7 @@ The images give `vscode` no `sudo` access. The official [`common-utils`](https:/
 }
 ```
 
-The feature also installs a set of command line tools. Leave out the three options if you want zsh and upgraded packages too.
+The feature also installs a set of command line tools. Leave out the three options if you want zsh and upgraded packages too. Tools that open zsh in the container, such as [devcontainer-dotfiles](https://github.com/timswinkels/devcontainer-dotfiles), need the feature without those options.
 
 ## Add packages
 
