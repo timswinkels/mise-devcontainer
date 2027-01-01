@@ -73,6 +73,7 @@ Write a literal `FROM` line for each distro (`base-ubuntu`, `base-debian`, `base
   - Fedora: `git-core libatomic`. Its base image already has certificates and `curl`.
   - Dependencies of these packages are fine.
   - Not needed, so not installed by name: `less openssh-client procps sudo unzip xz-utils` and their Fedora equivalents. mise unpacks zip and xz archives itself.
+  - Install the waiting updates first, see decision 10.
   - Install without recommended or weak packages. Remove package lists and caches in the same layer.
 
 ### 5. Keep mise's own settings and folders
@@ -121,7 +122,7 @@ The image does not trust any project in advance, and it does not make mise stric
 - One final job waits for all six, then creates the tags with `docker buildx imagetools create`. This gives the "all or nothing" behavior.
 - `publish.yml` uses one `concurrency` group and does not cancel a run in progress.
 - Before the final job creates tags, it checks that its commit is still the latest on `main`. If not, it skips tagging and prints a notice.
-- No layer cache is saved or restored. Each job starts on an empty runner, so packages are always current. Build with `--pull`.
+- No layer cache is saved or restored. Each job starts on an empty runner, so no old package layer is reused. Build with `--pull`.
 - Pushing by digest needs a `docker-container` builder, which cannot see locally loaded images. The step that runs `test/devcontainer.sh` therefore sets `BUILDX_BUILDER: default`. Set this in the workflow, not in the script, because Colima uses another builder name.
 - A failed run can leave images without a tag in the registry. They do no harm.
 - **Alternative:** Emulation with QEMU. It is slower and does not prove that ARM64 works on real hardware.
@@ -130,7 +131,9 @@ The image does not trust any project in advance, and it does not make mise stric
 
 - **Why:** It is built into GitHub, so there is no app to install.
 - **Settings:** Check mise and GitHub Actions weekly. Ignore version changes for `ubuntu`, `debian` and `fedora`. Dependabot could otherwise propose a short-term Ubuntu release or the Fedora development version, which already has the tag `fedora:46`.
-- Base images use version tags without a digest, so the weekly rebuild picks up new patches.
+- Base images use version tags without a digest, so the weekly rebuild starts from the newest base image.
+- A base image can be weeks old, so each build also installs the waiting updates. Ubuntu and Debian get all of them, except an update that would remove a package. Fedora gets only the updates that it marks as security updates, because all updates would probably push the amd64 image over the limit of 200 MB.
+- No test fails when updates are waiting. An update that comes out during a build would otherwise stop all three distros.
 
 ### 11. Run the work with Sonnet subagents
 

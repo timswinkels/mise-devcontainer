@@ -168,7 +168,7 @@ So run `mise install`, also through `postCreateCommand`, only in projects you tr
 
 ## Updates
 
-- All images are rebuilt, tested and published every week, with current base images and distro packages.
+- All images are rebuilt, tested and published every week, from the current base images. The Ubuntu and Debian builds also install all waiting updates that don't remove a package. The Fedora build installs the updates that Fedora marks as security updates.
 - New versions of mise and the GitHub Actions arrive as pull requests. Nothing is merged automatically.
 - New distro versions are added by hand.
 

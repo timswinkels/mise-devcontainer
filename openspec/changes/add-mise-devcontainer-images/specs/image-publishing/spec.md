@@ -83,12 +83,18 @@ Each image SHALL have a rolling distro tag, a distro version tag, and a dated ta
 
 ### Requirement: Weekly security rebuild
 
-Images SHALL be rebuilt, tested and published at least weekly from the current base images and distro packages.
+Images SHALL be rebuilt, tested and published at least weekly from the current base images. Each build SHALL also install the updates that are waiting for the base image. On Ubuntu and Debian these are all updates that do not remove a package. On Fedora these are the updates that Fedora marks as security updates.
 
 #### Scenario: Scheduled run
 
 - **WHEN** the weekly schedule runs and all tests pass
 - **THEN** the rolling and version tags point to newly built images
+
+#### Scenario: Base image lacks an update
+
+- **GIVEN** a distro has published an update that this requirement covers, and its base image does not have it yet
+- **WHEN** the image is built
+- **THEN** the build installs that update
 
 ### Requirement: Updates arrive as pull requests
 
