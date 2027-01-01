@@ -133,6 +133,7 @@ The image does not trust any project in advance, and it does not make mise stric
 - **Settings:** Check mise and GitHub Actions weekly. Ignore version changes for `ubuntu`, `debian` and `fedora`. Dependabot could otherwise propose a short-term Ubuntu release or the Fedora development version, which already has the tag `fedora:46`.
 - Base images use version tags without a digest, so the weekly rebuild starts from the newest base image.
 - A base image can be weeks old, so each build also installs the waiting updates. Ubuntu and Debian get all of them, except an update that would remove a package. Fedora gets only the updates that it marks as security updates, because all updates would probably push the amd64 image over the limit of 200 MB.
+- A build fails when it cannot read the package lists or install an update. By default, `apt-get` and `dnf` would only skip it.
 - No test fails when updates are waiting. An update that comes out during a build would otherwise stop all three distros.
 
 ### 11. Run the work with Sonnet subagents
@@ -169,6 +170,7 @@ The work is done on a Mac with Colima, and the checks run on Linux.
 - **ARM64 has only been run as a prototype** → Wave 1 runs the real tests on Tim's Mac, and the labeled build of the first pull request runs them on ARM64 runners.
 - **GitHub turns off scheduled workflows in public repositories after 60 days without activity** → Merging Dependabot pull requests counts as activity. The README explains how to turn the schedule back on.
 - **New GitHub packages start as private** → Group 5 includes a manual step to make the package public.
+- **Updates make an image grow until its base image is renewed** → On 1 January 2027 the amd64 downloads were 185 MB (Ubuntu), 159 MB (Debian) and 189 MB (Fedora). Over the limit of 200 MB, the size check fails and no tag changes. Then wait for a new base image, or raise the limit.
 - **Mise releases often** → Weekly checks limit the number of pull requests.
 - **Fedora 45 security support ends on 8 December 2027** → Move to the next version by hand before that date. After the move, `fedora-45` is no longer rebuilt. The README says so and lists the end date of each distro version.
 - **Many official dev container features support only apt**, including the GitHub CLI feature → Tests on Fedora use a feature that supports dnf. The README explains the limit.
