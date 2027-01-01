@@ -4,7 +4,7 @@ FROM ubuntu:26.04 AS base-ubuntu
 FROM debian:13-slim AS base-debian
 FROM fedora:45 AS base-fedora
 
-FROM ghcr.io/jdx/mise:2026.12.16@sha256:56408e625c655ac0a9ae581fbfc88f986ac84c2493baa4ece90601d526d872e9 AS mise
+FROM ghcr.io/jdx/mise:2026.12.23@sha256:dd4b1599cfb3b0d7c06ce8bb91e1bae6d54a871c9734daab45143dfcd176f8b9 AS mise
 
 FROM base-${DISTRO}
 ARG DISTRO
