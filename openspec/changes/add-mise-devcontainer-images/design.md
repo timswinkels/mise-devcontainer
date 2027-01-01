@@ -82,7 +82,7 @@ Set no `MISE_*` variables and add no mise configuration file. Tools go where mis
 
 - **Why:** Where to store tools is the user's choice. Users who want something else can set it in their own `devcontainer.json`.
 - **Create `~/.local/share/mise` in the image as `vscode`** (`USER vscode`, then `mkdir -p`). This changes no setting. Without it, Docker creates a new volume there as `root` and mise cannot write to it. The prototype confirmed both cases.
-- **Do not add a volume to the image.** The README shows how to add one. Volumes should not be shared between distros, because tools can depend on the system libraries.
+- **Do not add a volume to the image.** The README shows how to add one. Volumes should not be shared between distros, because tools can depend on the system libraries. Projects that share one don't know about each other, so `mise prune` or `mise upgrade` in one can remove tools of another. The README says how to avoid that.
 
 ### 6. Use shims, and add them to the path twice
 
