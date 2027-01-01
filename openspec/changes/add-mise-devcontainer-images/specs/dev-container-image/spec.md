@@ -46,7 +46,7 @@ Each image SHALL include a pinned version of mise that the default user can run 
 
 ### Requirement: Mise tools are on the path in every shell
 
-Tools installed with mise MUST be found in login shells, interactive shells and commands run without a shell profile.
+Tools that `vscode` installs with mise MUST be found when `vscode` runs them in login shells, interactive shells and commands run without a shell profile.
 
 #### Scenario: Login shell on Debian
 
@@ -71,7 +71,7 @@ Images SHALL leave mise's settings at their defaults. They MUST NOT set `MISE_*`
 
 ### Requirement: Images contain only what mise needs
 
-A package SHALL be added to the base image only if `mise` or `mise install` fails without it. Packages that it depends on are allowed. Apart from those, images MUST NOT add Docker, a compiler, language runtimes, editors, agent tools, `sudo` or an SSH client.
+A package SHALL be added to the base image only if `mise` or `mise install` fails without it. Packages that it or a distro update depends on are allowed. Apart from those, images MUST NOT add Docker, a compiler, language runtimes, editors, agent tools, `sudo` or an SSH client.
 
 #### Scenario: Only the listed packages are requested
 
@@ -117,12 +117,12 @@ Images MUST NOT mark workspace configuration files as trusted in advance.
 #### Scenario: Untrusted configuration
 
 - **GIVEN** a workspace `mise.toml` with an `[env]` section that the user has not trusted
-- **WHEN** the user runs `mise env`
+- **WHEN** the user runs `mise env` without a terminal
 - **THEN** mise refuses to load the file and explains how to trust it
 
 ### Requirement: Works with dev container features
 
-Images SHALL accept dev container features that support their distro. Features that support only apt are expected to fail on Fedora.
+Images SHALL let dev container features that support their distro install. Features that support only apt are expected to fail on Fedora. The container runs as `vscode`, so a start script of a feature that needs root or `sudo` is expected to fail without extra configuration.
 
 #### Scenario: Add a feature on Ubuntu or Debian
 

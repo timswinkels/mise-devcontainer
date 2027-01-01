@@ -73,6 +73,7 @@ Write a literal `FROM` line for each distro (`base-ubuntu`, `base-debian`, `base
   - Fedora: `git-core libatomic`. Its base image already has certificates and `curl`.
   - Dependencies of these packages are fine.
   - Not needed, so not installed by name: `less openssh-client procps sudo unzip xz-utils` and their Fedora equivalents. mise unpacks zip and xz archives itself.
+  - Install the waiting updates first, see decision 10.
   - Install without recommended or weak packages. Remove package lists and caches in the same layer.
 
 ### 5. Keep mise's own settings and folders
@@ -81,7 +82,7 @@ Set no `MISE_*` variables and add no mise configuration file. Tools go where mis
 
 - **Why:** Where to store tools is the user's choice. Users who want something else can set it in their own `devcontainer.json`.
 - **Create `~/.local/share/mise` in the image as `vscode`** (`USER vscode`, then `mkdir -p`). This changes no setting. Without it, Docker creates a new volume there as `root` and mise cannot write to it. The prototype confirmed both cases.
-- **Do not add a volume to the image.** The README shows how to add one. Volumes should not be shared between distros, because tools can depend on the system libraries.
+- **Do not add a volume to the image.** The README shows how to add one. Volumes should not be shared between distros or distro versions, because tools can depend on the system libraries. Projects that share one don't know about each other, so `mise prune` or `mise upgrade` in one can remove tools of another. The README says how to avoid that.
 
 ### 6. Use shims, and add them to the path twice
 
@@ -97,16 +98,16 @@ Create `vscode` with ID 1000 and set the `devcontainer.metadata` label with `rem
 
 - **Why:** This is the name that dev container users and features expect.
 - **End the Dockerfile with `USER vscode`**, so that a plain `docker run` also uses this user. The README notes that a Dockerfile based on these images needs `USER root` to install packages.
-- **No `sudo`:** mise does not need it. Users who want to install system packages can use a feature, a Dockerfile with `USER root`, or set `remoteUser` to `root`. The Fedora base image already contains `sudo`, but the image does not give `vscode` access to it.
+- **No `sudo`:** mise does not need it. Users who want to install system packages can use a feature or a Dockerfile with `USER root`. Setting `remoteUser` to `root` is not an option: the path is set up for `vscode`, so tools that mise installs as root are not found. The Fedora base image already contains `sudo`, but the image does not give `vscode` access to it.
 - **On Linux the ID can change.** GitHub runners do not use ID 1000, so dev container tests there must check the user name, not the ID.
 
 ### 8. Keep mise's default trust behavior
 
 The image does not trust any project in advance, and it does not make mise stricter either.
 
-- **What the default does:** Commands such as `mise env` refuse a file that sets `[env]` and is not trusted. `mise install` is different: in mise 2026.12.15 it trusts the project's configuration itself, and hooks in that file then run. The prototype confirmed both.
+- **What the default does:** In mise 2026.12.16, `mise install`, `mise run`, `mise <task>`, `mise exec` and `mise watch` trust the project's configuration themselves, and code from the project can then run. Commands such as `mise env` do that too in a terminal, if the user owns the file and its folder. Without a terminal, `mise env` refuses a file that sets `[env]` and is not trusted.
 - **Why this is fine:** Opening a project with its own `devcontainer.json` already lets that project run commands.
-- **In practice:** The README says to run `mise install` only in projects you trust. Users who want stricter checks can set `MISE_PARANOID=1` in their own configuration.
+- **In practice:** The README says to run mise commands only in projects you trust. Users who want stricter checks can set `MISE_PARANOID=1` in their own configuration.
 
 ### 9. Build on native runners, then join the results
 
@@ -120,8 +121,8 @@ The image does not trust any project in advance, and it does not make mise stric
 - Each job uploads one artifact with a unique name, `digests-<distro>-<arch>`. It holds the image digest and the distro version. Do not use job outputs, because matrix jobs overwrite them. The final job stops if it does not have 6 digests.
 - One final job waits for all six, then creates the tags with `docker buildx imagetools create`. This gives the "all or nothing" behavior.
 - `publish.yml` uses one `concurrency` group and does not cancel a run in progress.
-- Before the final job creates tags, it checks that its commit is still the latest on `main`. If not, it skips tagging and prints a notice.
-- No layer cache is saved or restored. Each job starts on an empty runner, so packages are always current. Build with `--pull`.
+- Before the final job creates tags, it checks that its commit is still the latest on `main` and that no newer run of `publish.yml` on `main` has completed, whatever its result. Otherwise it skips tagging and prints a notice. The second check is needed because weekly runs can share a commit, and a run that failed can have moved some tags.
+- No layer cache is saved or restored. Each job starts on an empty runner, so no old package layer is reused. Build with `--pull`.
 - Pushing by digest needs a `docker-container` builder, which cannot see locally loaded images. The step that runs `test/devcontainer.sh` therefore sets `BUILDX_BUILDER: default`. Set this in the workflow, not in the script, because Colima uses another builder name.
 - A failed run can leave images without a tag in the registry. They do no harm.
 - **Alternative:** Emulation with QEMU. It is slower and does not prove that ARM64 works on real hardware.
@@ -130,7 +131,10 @@ The image does not trust any project in advance, and it does not make mise stric
 
 - **Why:** It is built into GitHub, so there is no app to install.
 - **Settings:** Check mise and GitHub Actions weekly. Ignore version changes for `ubuntu`, `debian` and `fedora`. Dependabot could otherwise propose a short-term Ubuntu release or the Fedora development version, which already has the tag `fedora:46`.
-- Base images use version tags without a digest, so the weekly rebuild picks up new patches.
+- Base images use version tags without a digest, so the weekly rebuild starts from the newest base image.
+- A base image can be weeks old, so each build also installs the waiting updates. Ubuntu and Debian get all of them, except an update that would remove a package. Fedora gets only the updates that it marks as security updates, because all updates would probably push the amd64 image over the limit of 200 MB.
+- A build fails when it can't download a package list, and on Fedora also when it can't install a security update. By default, `apt-get` and `dnf` go on without them. `apt-get upgrade` still leaves out an update when a package that it needs is missing.
+- No test fails when updates are waiting. An update that comes out during a build would otherwise stop all three distros.
 
 ### 11. Run the work with Sonnet subagents
 
@@ -166,9 +170,11 @@ The work is done on a Mac with Colima, and the checks run on Linux.
 - **ARM64 has only been run as a prototype** → Wave 1 runs the real tests on Tim's Mac, and the labeled build of the first pull request runs them on ARM64 runners.
 - **GitHub turns off scheduled workflows in public repositories after 60 days without activity** → Merging Dependabot pull requests counts as activity. The README explains how to turn the schedule back on.
 - **New GitHub packages start as private** → Group 5 includes a manual step to make the package public.
+- **Updates make an image grow until its base image is renewed** → On 1 January 2027 the amd64 downloads were 185 MB (Ubuntu), 159 MB (Debian) and 189 MB (Fedora). Over the limit of 200 MB, the size check fails and no tag changes. Then wait for a new base image, or raise the limit.
 - **Mise releases often** → Weekly checks limit the number of pull requests.
-- **Fedora 45 security support ends on 8 December 2027** → Move to the next version by hand before that date. The README lists the end date of each distro version.
+- **Fedora 45 security support ends on 8 December 2027** → Move to the next version by hand before that date. After the move, `fedora-45` is no longer rebuilt. The README says so and lists the end date of each distro version.
 - **Many official dev container features support only apt**, including the GitHub CLI feature → Tests on Fedora use a feature that supports dnf. The README explains the limit.
-- **Docker Hub limits anonymous downloads** → Rerun a failed job only if no newer run has published. Otherwise start a manual run. If it happens often, use the Amazon ECR mirror of the official images.
+- **A feature's start script that needs root or `sudo` fails**, so its service does not start, as with `sshd` → The README explains two ways around it and what they cost.
+- **Docker Hub limits anonymous downloads** → Rerun a failed job only if no newer run has completed. Otherwise start a manual run. If it happens often, use the Amazon ECR mirror of the official images.
 - **A volume filled under one user ID is not writable after the ID changes** → This can happen on Linux hosts only. The README explains it.
 - **Some features and editors expect tools that are not in the image**, such as `su` on Fedora → Users add them with a feature or a Dockerfile. The README lists what is left out.

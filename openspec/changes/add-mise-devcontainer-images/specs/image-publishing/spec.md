@@ -1,6 +1,6 @@
 ## Purpose
 
-Defines how the images are tested, tagged, published and kept up to date, so that users can trust that a tag works and receives security updates.
+Defines how the images are tested, tagged, published and kept up to date, so that users can trust that a tag works and that the tags of the current distro versions receive security updates.
 
 ## ADDED Requirements
 
@@ -54,7 +54,7 @@ Each published tag MUST point to the same image content that passed the tests, n
 
 ### Requirement: Tags never move backwards
 
-Publishing runs SHALL NOT overlap. A run SHALL change tags only if its commit is the latest commit on the main branch at that moment.
+Publishing runs SHALL NOT overlap. A run SHALL change tags only if its commit is the latest commit on the main branch at that moment and no newer publishing run on the main branch has completed, whatever its result.
 
 #### Scenario: Two publishing runs close together
 
@@ -65,6 +65,12 @@ Publishing runs SHALL NOT overlap. A run SHALL change tags only if its commit is
 #### Scenario: Old run or other branch
 
 - **WHEN** a run for an older commit is repeated, or a manual run starts from another branch
+- **THEN** no published tag changes
+
+#### Scenario: Older run for the same commit
+
+- **GIVEN** a newer publishing run on the main branch has completed, also when it failed
+- **WHEN** an older run for the same commit is repeated
 - **THEN** no published tag changes
 
 ### Requirement: Predictable tags
@@ -83,12 +89,30 @@ Each image SHALL have a rolling distro tag, a distro version tag, and a dated ta
 
 ### Requirement: Weekly security rebuild
 
-Images SHALL be rebuilt, tested and published at least weekly from the current base images and distro packages.
+Images for the current version of each distro, which is the one the repository builds, SHALL be rebuilt, tested and published at least weekly from the current base images. Each build SHALL also install the updates that are waiting for the base image. On Ubuntu and Debian these are all updates that can be installed without removing a package. On Fedora these are the updates that Fedora marks as security updates.
 
 #### Scenario: Scheduled run
 
 - **WHEN** the weekly schedule runs and all tests pass
-- **THEN** the rolling and version tags point to newly built images
+- **THEN** the rolling tags and the version tags of the current distro versions point to newly built images
+
+#### Scenario: Move to a new distro version
+
+- **GIVEN** maintainers have replaced Fedora 45 with Fedora 46
+- **WHEN** a run publishes the Fedora 46 image
+- **THEN** the tags `fedora` and `fedora-46` point to that image
+- **AND** `fedora-45` still points to its last image and is not rebuilt
+
+#### Scenario: Base image lacks an update
+
+- **GIVEN** a distro has published an update that this requirement covers, and its base image does not have it yet
+- **WHEN** the image is built
+- **THEN** the build installs that update
+
+#### Scenario: Update can't be read or installed
+
+- **WHEN** a build cannot download a package list of its distro, or cannot install one of these updates
+- **THEN** the build fails and no published tag changes
 
 ### Requirement: Updates arrive as pull requests
 
@@ -106,7 +130,7 @@ New versions of mise and the GitHub Actions SHALL be proposed as pull requests. 
 
 ### Requirement: Public access and traceable source
 
-Published images SHALL be available without signing in, and MUST name their source repository, commit and mise version in image labels.
+Published images SHALL be available without signing in, and MUST name their source repository, commit, mise version, title, description, build time and maintainer in image labels.
 
 #### Scenario: Anonymous pull
 
@@ -117,6 +141,7 @@ Published images SHALL be available without signing in, and MUST name their sour
 
 - **WHEN** a user inspects the labels of a published image
 - **THEN** the labels show the repository address, the commit and the mise version
+- **AND** the title, description, build time and maintainer are those of this project, not of the base image
 
 ### Requirement: Least privilege publishing
 
