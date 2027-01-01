@@ -54,7 +54,7 @@ Each published tag MUST point to the same image content that passed the tests, n
 
 ### Requirement: Tags never move backwards
 
-Publishing runs SHALL NOT overlap. A run SHALL change tags only if its commit is the latest commit on the main branch at that moment.
+Publishing runs SHALL NOT overlap. A run SHALL change tags only if its commit is the latest commit on the main branch at that moment and no newer publishing run on the main branch has succeeded.
 
 #### Scenario: Two publishing runs close together
 
@@ -65,6 +65,12 @@ Publishing runs SHALL NOT overlap. A run SHALL change tags only if its commit is
 #### Scenario: Old run or other branch
 
 - **WHEN** a run for an older commit is repeated, or a manual run starts from another branch
+- **THEN** no published tag changes
+
+#### Scenario: Older run for the same commit
+
+- **GIVEN** a newer publishing run on the main branch has succeeded
+- **WHEN** an older run for the same commit is repeated
 - **THEN** no published tag changes
 
 ### Requirement: Predictable tags

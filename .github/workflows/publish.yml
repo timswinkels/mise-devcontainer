@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
       packages: write
     steps:
@@ -46,4 +47,6 @@ jobs:
           password: ${{ github.token }}
 
       - name: Create the tags
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: .github/scripts/publish-tags.sh "$RUNNER_TEMP/digests"

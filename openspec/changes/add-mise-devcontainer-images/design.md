@@ -121,7 +121,7 @@ The image does not trust any project in advance, and it does not make mise stric
 - Each job uploads one artifact with a unique name, `digests-<distro>-<arch>`. It holds the image digest and the distro version. Do not use job outputs, because matrix jobs overwrite them. The final job stops if it does not have 6 digests.
 - One final job waits for all six, then creates the tags with `docker buildx imagetools create`. This gives the "all or nothing" behavior.
 - `publish.yml` uses one `concurrency` group and does not cancel a run in progress.
-- Before the final job creates tags, it checks that its commit is still the latest on `main`. If not, it skips tagging and prints a notice.
+- Before the final job creates tags, it checks that its commit is still the latest on `main` and that no newer run of `publish.yml` on `main` has succeeded. Otherwise it skips tagging and prints a notice. The second check is needed because weekly runs can share a commit.
 - No layer cache is saved or restored. Each job starts on an empty runner, so no old package layer is reused. Build with `--pull`.
 - Pushing by digest needs a `docker-container` builder, which cannot see locally loaded images. The step that runs `test/devcontainer.sh` therefore sets `BUILDX_BUILDER: default`. Set this in the workflow, not in the script, because Colima uses another builder name.
 - A failed run can leave images without a tag in the registry. They do no harm.

@@ -37,6 +37,15 @@ if [ "${GITHUB_REF:?}" != refs/heads/main ] || [ "$latest" != "${GITHUB_SHA:?}" 
   exit 0
 fi
 
+# Weekly runs can share a commit. A rerun of an older one passes the check above, but would move the tags back.
+runs="repos/${GITHUB_REPOSITORY:?}/actions/workflows/publish.yml/runs?branch=main&status=success&per_page=100"
+newest=$(gh api "$runs" --jq '[.workflow_runs[].run_number] | max // 0') || fail "could not read the publish runs"
+[[ $newest =~ ^[0-9]+$ ]] || fail "the newest publish run is not a number"
+if [ "$newest" -gt "${GITHUB_RUN_NUMBER:?}" ]; then
+  echo "::notice::Not tagging: this is run $GITHUB_RUN_NUMBER, and the newer run $newest has published. To publish again, start a new run."
+  exit 0
+fi
+
 date=$(date -u +%Y%m%d)
 for distro in $distros; do
   read -r amd64_digest version < "$dir/digests-$distro-amd64/digest.txt"
