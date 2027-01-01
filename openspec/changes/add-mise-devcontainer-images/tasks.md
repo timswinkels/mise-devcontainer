@@ -5,7 +5,7 @@ Files listed in a group belong to that group. An agent must not edit files from 
 ## 0. Preparation (Wave 0, lead session with Tim)
 
 - [x] 0.1 Install the check tools `shellcheck` and `arbitre` with `mise install`. The versions are in `mise.toml`. Verify that both print a version.
-- [ ] 0.2 Commit `.gitignore` and `openspec/` to `main` and push, with Tim's approval. The GitHub repository is empty, and a pull request needs an existing `main` branch to merge into. Verify that `git ls-remote origin main` prints a commit, and that `.claude/` and `.agents/` are not in it.
+- [x] 0.2 Commit `.gitignore` and `openspec/` to `main` and push, with Tim's approval. The GitHub repository is empty, and a pull request needs an existing `main` branch to merge into. Verify that `git ls-remote origin main` prints a commit, and that `.claude/` and `.agents/` are not in it.
 
 ## 1. Image and tests (Wave 1, one implementer)
 
@@ -47,12 +47,15 @@ Files: `README.md`, `LICENSE`, `examples/`
 
 ## 5. Release (Wave 4, lead session with Tim)
 
-- [ ] 5.1 Push the implementation on a branch and open a pull request. Verify that no build starts. Create the label `build` and add it to the pull request. Verify that all six build jobs pass, including the three on ARM64, that the amd64 logs show the size check, and that nothing was published.
-- [ ] 5.2 Tim merges the pull request. Verify that the merge starts no build. Then start `publish.yml` by hand on `main`, and verify that the final job creates all 9 tags (three for each of the three images).
+- [x] 5.1 Push the implementation on a branch and open a pull request. Verify that no build starts. Create the label `build` and add it to the pull request. Verify that all six build jobs pass, including the three on ARM64, that the amd64 logs show the size check, and that nothing was published.
+- [x] 5.2 Tim merges the pull request. Verify that the merge starts no build. Then start `publish.yml` by hand on `main`, and verify that the final job creates all 9 tags (three for each of the three images).
 - [ ] 5.3 Check the published tags with `docker buildx imagetools inspect`. Verify that each tag has amd64 and arm64, that the digests match those in the test logs, that the labels in the requirement 'Public access and traceable source' are present, and that `latest` does not exist.
-- [ ] 5.4 Tim sets the package to public in its GitHub settings. Verify that `docker pull ghcr.io/timswinkels/mise-devcontainer:ubuntu` works after `docker logout ghcr.io`.
-- [ ] 5.5 Start a second manual run on `main`. Verify that the rolling tags move to new images.
+  - Still open: the title, description, build time and maintainer labels were added after the run of 28 December 2026. Check them after the first publish that includes them. Everything else in this task was checked for the runs of 24 and 28 December.
+- [x] 5.4 Tim sets the package to public in its GitHub settings. Verify that `docker pull ghcr.io/timswinkels/mise-devcontainer:ubuntu` works after `docker logout ghcr.io`.
+- [x] 5.5 Start a second manual run on `main`. Verify that the rolling tags move to new images.
+  - Done by the weekly run of 28 December 2026 instead of a second manual run.
 - [ ] 5.6 Run `docker pull ghcr.io/timswinkels/mise-devcontainer:ubuntu` first, so that the local test image is not used. Then start `examples/basic` on Tim's Mac. Verify that `jq --version` works and the container reports `aarch64`.
+  - Still open: the container started and reported `aarch64`, but the install of `jq` could not be finished on the network of that computer. Check `jq --version` on another network.
 
 ## Workflow follow-up
 
