@@ -65,7 +65,7 @@ Without a volume, a rebuild downloads your tools again. Add this to `devcontaine
 }
 ```
 
-- Use one volume for each distro, because tools can depend on system libraries.
+- Use one volume for each distro, because tools can depend on system libraries. Also use a new volume when the distro version changes, such as when a rolling tag moves.
 - Projects that share a volume don't know about each other. `mise prune` in one can remove tools that only another one uses, and `mise upgrade` can later remove an old version that another one still uses. So don't run `mise prune` there, and use `mise upgrade --no-prune`. Or use one volume for each project and distro.
 - On Linux, dev container tools can change the ID of `vscode` to match yours. A volume filled under another ID is then not writable. Remove it with `docker volume rm mise-data-ubuntu`, after removing the containers that use it.
 
