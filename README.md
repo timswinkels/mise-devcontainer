@@ -59,15 +59,15 @@ Without a volume, a rebuild downloads your tools again. Add this to `devcontaine
 
 ```json
 {
-  "image": "ghcr.io/timswinkels/mise-devcontainer:ubuntu",
-  "mounts": ["source=mise-data-ubuntu,target=/home/vscode/.local/share/mise,type=volume"],
+  "image": "ghcr.io/timswinkels/mise-devcontainer:ubuntu-26.04",
+  "mounts": ["source=mise-data-ubuntu-26.04,target=/home/vscode/.local/share/mise,type=volume"],
   "postCreateCommand": "mise install"
 }
 ```
 
-- Use one volume for each distro, because tools can depend on system libraries. Also use a new volume when the distro version changes, such as when a rolling tag moves.
-- Projects that share a volume don't know about each other. `mise prune` in one can remove tools that only another one uses, and `mise upgrade` can later remove an old version that another one still uses. So don't run `mise prune` there, and use `mise upgrade --no-prune`. Or use one volume for each project and distro.
-- On Linux, dev container tools can change the ID of `vscode` to match yours. A volume filled under another ID is then not writable. Remove it with `docker volume rm mise-data-ubuntu`, after removing the containers that use it.
+- Use one volume for each distro version, because tools can depend on system libraries. That is why this example has a version tag: a rolling tag moves to a new version, and the volume would stay.
+- Projects that share a volume don't know about each other. `mise prune` in one can remove tools that only another one uses, and `mise upgrade` can later remove an old version that another one still uses. So don't run `mise prune` there, and use `mise upgrade --no-prune`. Or give each project its own volume.
+- On Linux, dev container tools can change the ID of `vscode` to match yours. A volume filled under another ID is then not writable. Remove it with `docker volume rm mise-data-ubuntu-26.04`, after removing the containers that use it.
 
 ## Add features
 
@@ -109,7 +109,7 @@ The images give `vscode` no `sudo` access. The official [`common-utils`](https:/
 }
 ```
 
-The feature also installs a set of command line tools. Leave out the three options if you want zsh and upgraded packages too. Tools that open zsh in the container, such as [devcontainer-dotfiles](https://github.com/timswinkels/devcontainer-dotfiles), need the feature without those options.
+The feature also installs a set of command line tools. Leave out the three options if you want zsh and upgraded packages too. Tools that open zsh in the container, such as [devcontainer-dotfiles](https://github.com/timswinkels/devcontainer-dotfiles), need it without `"installZsh": false`.
 
 ## Add packages
 
@@ -178,7 +178,7 @@ With it, mise trusts no project by itself. It refuses an untrusted `mise.toml` w
 
 - All images are rebuilt, tested and published every week, from the current base images. The Ubuntu and Debian builds also install all waiting updates that don't remove a package. The Fedora build installs the updates that Fedora marks as security updates.
 - New versions of mise and the GitHub Actions arrive as pull requests. Nothing is merged automatically.
-- Maintainers choose new distro versions by hand. A new version replaces the old one, whose version tag is then no longer rebuilt.
+- Maintainers choose new distro versions by hand. A new version replaces the old one.
 
 Your computer keeps the image it already has. To get the newest one, pull the tag and then rebuild your container:
 

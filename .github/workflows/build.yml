@@ -55,7 +55,7 @@ jobs:
 
           created=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-          # A label that is not set here keeps the value of the base image.
+          # A label of the base image stays unless it is set here.
           options=(
             --pull
             --build-arg "DISTRO=$DISTRO"
