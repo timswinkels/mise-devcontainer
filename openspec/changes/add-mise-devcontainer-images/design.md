@@ -172,6 +172,7 @@ The work is done on a Mac with Colima, and the checks run on Linux.
 - **Mise releases often** → Weekly checks limit the number of pull requests.
 - **Fedora 45 security support ends on 8 December 2027** → Move to the next version by hand before that date. The README lists the end date of each distro version.
 - **Many official dev container features support only apt**, including the GitHub CLI feature → Tests on Fedora use a feature that supports dnf. The README explains the limit.
+- **A feature's start script that needs root or `sudo` fails**, so its service does not start, as with `sshd` → The README explains two ways around it and what they cost.
 - **Docker Hub limits anonymous downloads** → Rerun a failed job only if no newer run has published. Otherwise start a manual run. If it happens often, use the Amazon ECR mirror of the official images.
 - **A volume filled under one user ID is not writable after the ID changes** → This can happen on Linux hosts only. The README explains it.
 - **Some features and editors expect tools that are not in the image**, such as `su` on Fedora → Users add them with a feature or a Dockerfile. The README lists what is left out.

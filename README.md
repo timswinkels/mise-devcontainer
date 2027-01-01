@@ -70,7 +70,7 @@ Without a volume, a rebuild downloads your tools again. Add this to `devcontaine
 
 ## Add features
 
-[Dev container features](https://containers.dev/features) work as usual:
+[Dev container features](https://containers.dev/features) install as usual:
 
 ```json
 {
@@ -83,6 +83,13 @@ Without a volume, a rebuild downloads your tools again. Add this to `devcontaine
 ```
 
 On Fedora, check that a feature supports `dnf`. Many support only `apt`, including the GitHub CLI feature above.
+
+Some features also start a service when the container starts, such as the official [`sshd`](https://github.com/devcontainers/features/tree/main/src/sshd) feature. They install, but a start script that needs root or `sudo` fails, so the service does not run. For `sshd`, two ways around this were tested on the Debian image:
+
+- Add `"containerUser": "root"` to `devcontainer.json`. Your own sessions still run as `vscode`.
+- Add the `common-utils` feature, as in [Get `sudo`](#get-sudo).
+
+Both let a program that runs as `vscode` become root. With `common-utils` it uses `sudo`. With `containerUser`, the start script runs as root and looks for programs first in the mise shims folder, which `vscode` can write to.
 
 ## Get `sudo`
 

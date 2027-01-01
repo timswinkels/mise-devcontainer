@@ -122,7 +122,7 @@ Images MUST NOT mark workspace configuration files as trusted in advance.
 
 ### Requirement: Works with dev container features
 
-Images SHALL accept dev container features that support their distro. Features that support only apt are expected to fail on Fedora.
+Images SHALL let dev container features that support their distro install. Features that support only apt are expected to fail on Fedora. The container runs as `vscode`, so a start script of a feature that needs root or `sudo` is expected to fail without extra configuration.
 
 #### Scenario: Add a feature on Ubuntu or Debian
 
