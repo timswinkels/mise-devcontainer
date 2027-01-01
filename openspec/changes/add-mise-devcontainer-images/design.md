@@ -98,7 +98,7 @@ Create `vscode` with ID 1000 and set the `devcontainer.metadata` label with `rem
 
 - **Why:** This is the name that dev container users and features expect.
 - **End the Dockerfile with `USER vscode`**, so that a plain `docker run` also uses this user. The README notes that a Dockerfile based on these images needs `USER root` to install packages.
-- **No `sudo`:** mise does not need it. Users who want to install system packages can use a feature, a Dockerfile with `USER root`, or set `remoteUser` to `root`. The Fedora base image already contains `sudo`, but the image does not give `vscode` access to it.
+- **No `sudo`:** mise does not need it. Users who want to install system packages can use a feature or a Dockerfile with `USER root`. Setting `remoteUser` to `root` is not an option: the path is set up for `vscode`, so tools that mise installs as root are not found. The Fedora base image already contains `sudo`, but the image does not give `vscode` access to it.
 - **On Linux the ID can change.** GitHub runners do not use ID 1000, so dev container tests there must check the user name, not the ID.
 
 ### 8. Keep mise's default trust behavior

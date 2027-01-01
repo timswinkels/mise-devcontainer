@@ -48,7 +48,7 @@ All tags are on `ghcr.io/timswinkels/mise-devcontainer`.
 
 ## What is inside
 
-- mise, with its default settings. The mise shims folder is on the path, so installed tools are found in every shell and in lifecycle commands.
+- mise, with its default settings. The mise shims folder is on the path, so installed tools are found in every shell and in lifecycle commands. This is set up for `vscode` only: with `remoteUser` set to `root`, mise installs in root's home, which is not on the path, so those tools are not found.
 - Only the packages `mise install` needs: `ca-certificates`, `curl`, `git` and `libatomic`.
 - The user `vscode` (ID 1000), without `sudo` access.
 - Only official images as sources: the Docker Official Images for Ubuntu, Debian and Fedora, and `ghcr.io/jdx/mise` from the mise project.

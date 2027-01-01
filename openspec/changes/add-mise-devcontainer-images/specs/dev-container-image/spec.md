@@ -46,7 +46,7 @@ Each image SHALL include a pinned version of mise that the default user can run 
 
 ### Requirement: Mise tools are on the path in every shell
 
-Tools installed with mise MUST be found in login shells, interactive shells and commands run without a shell profile.
+Tools that `vscode` installs with mise MUST be found when `vscode` runs them in login shells, interactive shells and commands run without a shell profile.
 
 #### Scenario: Login shell on Debian
 
