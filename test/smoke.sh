@@ -83,7 +83,8 @@ check_default_settings() {
   [ -z "$configs" ] || fail "mise loads configuration: $configs"
 }
 
-# Nothing may run 'mise install' in this container, because that trusts the file.
+# Run no 'mise install', 'run', 'exec' or 'watch' in this container: they trust the file.
+# 'mise env' must run without a terminal, or it trusts the file too.
 check_trust() {
   write_config "$light" '[env]
 SMOKE = "1"'

@@ -105,9 +105,9 @@ Create `vscode` with ID 1000 and set the `devcontainer.metadata` label with `rem
 
 The image does not trust any project in advance, and it does not make mise stricter either.
 
-- **What the default does:** Commands such as `mise env` refuse a file that sets `[env]` and is not trusted. `mise install` is different: in mise 2026.12.15 it trusts the project's configuration itself, and hooks in that file then run. The prototype confirmed both.
+- **What the default does:** In mise 2026.12.16, `mise install`, `mise run`, `mise <task>`, `mise exec` and `mise watch` trust the project's configuration themselves, and code from the project can then run. Commands such as `mise env` do that too in a terminal, if the user owns the file and its folder. Without a terminal, `mise env` refuses a file that sets `[env]` and is not trusted.
 - **Why this is fine:** Opening a project with its own `devcontainer.json` already lets that project run commands.
-- **In practice:** The README says to run `mise install` only in projects you trust. Users who want stricter checks can set `MISE_PARANOID=1` in their own configuration.
+- **In practice:** The README says to run mise commands only in projects you trust. Users who want stricter checks can set `MISE_PARANOID=1` in their own configuration.
 
 ### 9. Build on native runners, then join the results
 

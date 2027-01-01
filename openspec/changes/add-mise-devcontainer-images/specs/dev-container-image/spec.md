@@ -117,7 +117,7 @@ Images MUST NOT mark workspace configuration files as trusted in advance.
 #### Scenario: Untrusted configuration
 
 - **GIVEN** a workspace `mise.toml` with an `[env]` section that the user has not trusted
-- **WHEN** the user runs `mise env`
+- **WHEN** the user runs `mise env` without a terminal
 - **THEN** mise refuses to load the file and explains how to trust it
 
 ### Requirement: Works with dev container features

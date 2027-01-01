@@ -159,10 +159,10 @@ Installed tools work without this. But `[env]` values in `mise.toml` only reach 
 
 The images trust no project in advance and keep mise's default behavior:
 
-- Commands such as `mise env` refuse a `mise.toml` with an `[env]` section until you run `mise trust`.
-- `mise install` is different. It trusts the project's configuration itself, and hooks in that file then run.
+- `mise install`, `mise run` (also as `mise <task>`), `mise exec` and `mise watch` trust the project's configuration themselves.
+- In a terminal, commands such as `mise env` do that too, if you own the configuration file and its folder. Without a terminal, `mise env` refuses a `mise.toml` with an `[env]` section until you run `mise trust`.
 
-So run `mise install`, also through `postCreateCommand`, only in projects you trust. For stricter checks, set `MISE_PARANOID`:
+Code from the project can then run, such as a script in `[env]` or an install hook. So run mise commands, also through `postCreateCommand`, only in projects you trust. For stricter checks, set `MISE_PARANOID`:
 
 ```json
 {
@@ -171,7 +171,7 @@ So run `mise install`, also through `postCreateCommand`, only in projects you tr
 }
 ```
 
-`mise install` then refuses an untrusted `mise.toml` too. Leave it out of `postCreateCommand`, and run `mise trust` and then `mise install` in the container yourself.
+With it, mise trusts no project by itself. It refuses an untrusted `mise.toml` without a terminal and asks you in a terminal. Leave `mise install` out of `postCreateCommand`, and run `mise trust` and then `mise install` in the container yourself.
 
 ## Updates
 
