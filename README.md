@@ -176,7 +176,7 @@ With it, mise trusts no project by itself. It refuses an untrusted `mise.toml` w
 
 ## Updates
 
-- All images are rebuilt, tested and published every week, from the current base images. The Ubuntu and Debian builds also install all waiting updates that don't remove a package. The Fedora build installs the updates that Fedora marks as security updates.
+- All images are rebuilt, tested and published every week, from the current base images. The Ubuntu and Debian builds also install every waiting update that can be installed without removing a package. The Fedora build installs the updates that Fedora marks as security updates.
 - New versions of mise and the GitHub Actions arrive as pull requests. Nothing is merged automatically.
 - Maintainers choose new distro versions by hand. A new version replaces the old one.
 
@@ -196,7 +196,7 @@ Pushing and merging start no builds.
 
 - **Test a pull request:** add the label `build`. All six combinations of distro and architecture are built and tested, and nothing is published. To test again after a new push, remove the label and add it again.
 - **Publish:** `publish.yml` runs every week. To publish now, start it by hand on `main` from the Actions tab. Don't rerun an older run for this: it changes no tags once a newer run has completed.
-- **No new images:** if one of the six builds fails, no tag changes. That also happens when an update can't be installed or an image gets larger than the limit in `test/smoke.sh`.
+- **No new images:** if one of the six builds fails, no tag changes. That also happens when a package list can't be downloaded or an image gets larger than the limit in `test/smoke.sh`.
 - **Schedule turned off:** GitHub turns off scheduled workflows after 60 days without activity in the repository. Turn it back on in the Actions tab by selecting the publish workflow and choosing **Enable workflow**.
 
 ## License

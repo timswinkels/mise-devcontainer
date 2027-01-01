@@ -133,7 +133,7 @@ The image does not trust any project in advance, and it does not make mise stric
 - **Settings:** Check mise and GitHub Actions weekly. Ignore version changes for `ubuntu`, `debian` and `fedora`. Dependabot could otherwise propose a short-term Ubuntu release or the Fedora development version, which already has the tag `fedora:46`.
 - Base images use version tags without a digest, so the weekly rebuild starts from the newest base image.
 - A base image can be weeks old, so each build also installs the waiting updates. Ubuntu and Debian get all of them, except an update that would remove a package. Fedora gets only the updates that it marks as security updates, because all updates would probably push the amd64 image over the limit of 200 MB.
-- A build fails when it cannot read the package lists or install an update. By default, `apt-get` and `dnf` would only skip it.
+- A build fails when it can't download a package list, and on Fedora also when it can't install a security update. By default, `apt-get` and `dnf` go on without them. `apt-get upgrade` still leaves out an update when a package that it needs is missing.
 - No test fails when updates are waiting. An update that comes out during a build would otherwise stop all three distros.
 
 ### 11. Run the work with Sonnet subagents

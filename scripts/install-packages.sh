@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs the waiting updates, then the packages that 'mise' and 'mise install' fail without.
 # Fedora gets only security updates, because all updates would probably break the size limit.
-# Without --error-on=any and --best, an update that can't be read or installed is skipped silently.
+# By default, apt-get ignores a package list that it can't download, and dnf skips an update that it can't install.
 set -eu
 
 distro=${1:-}
