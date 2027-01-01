@@ -53,12 +53,19 @@ jobs:
           mise_version=$(sed -n 's|^FROM ghcr\.io/jdx/mise:\([^@ ]*\).*|\1|p' Dockerfile)
           test -n "$mise_version"
 
+          created=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+          # A label that is not set here keeps the value of the base image.
           options=(
             --pull
             --build-arg "DISTRO=$DISTRO"
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
             --label "org.opencontainers.image.revision=$GITHUB_SHA"
             --label "io.github.timswinkels.mise-devcontainer.mise-version=$mise_version"
+            --label "org.opencontainers.image.title=mise-devcontainer ($DISTRO)"
+            --label "org.opencontainers.image.description=Small dev container image with mise, built on the official $DISTRO image."
+            --label "org.opencontainers.image.created=$created"
+            --label "maintainer=$GITHUB_REPOSITORY_OWNER"
           )
 
           if [ "$PUBLISH" = true ]; then

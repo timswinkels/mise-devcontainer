@@ -112,7 +112,7 @@ New versions of mise and the GitHub Actions SHALL be proposed as pull requests. 
 
 ### Requirement: Public access and traceable source
 
-Published images SHALL be available without signing in, and MUST name their source repository, commit and mise version in image labels.
+Published images SHALL be available without signing in, and MUST name their source repository, commit, mise version, title, description, build time and maintainer in image labels.
 
 #### Scenario: Anonymous pull
 
@@ -123,6 +123,7 @@ Published images SHALL be available without signing in, and MUST name their sour
 
 - **WHEN** a user inspects the labels of a published image
 - **THEN** the labels show the repository address, the commit and the mise version
+- **AND** the title, description, build time and maintainer are those of this project, not of the base image
 
 ### Requirement: Least privilege publishing
 

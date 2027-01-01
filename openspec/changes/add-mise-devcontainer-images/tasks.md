@@ -49,7 +49,7 @@ Files: `README.md`, `LICENSE`, `examples/`
 
 - [ ] 5.1 Push the implementation on a branch and open a pull request. Verify that no build starts. Create the label `build` and add it to the pull request. Verify that all six build jobs pass, including the three on ARM64, that the amd64 logs show the size check, and that nothing was published.
 - [ ] 5.2 Tim merges the pull request. Verify that the merge starts no build. Then start `publish.yml` by hand on `main`, and verify that the final job creates all 9 tags (three for each of the three images).
-- [ ] 5.3 Check the published tags with `docker buildx imagetools inspect`. Verify that each tag has amd64 and arm64, that the digests match those in the test logs, that the three labels are present, and that `latest` does not exist.
+- [ ] 5.3 Check the published tags with `docker buildx imagetools inspect`. Verify that each tag has amd64 and arm64, that the digests match those in the test logs, that the labels in the requirement 'Public access and traceable source' are present, and that `latest` does not exist.
 - [ ] 5.4 Tim sets the package to public in its GitHub settings. Verify that `docker pull ghcr.io/timswinkels/mise-devcontainer:ubuntu` works after `docker logout ghcr.io`.
 - [ ] 5.5 Start a second manual run on `main`. Verify that the rolling tags move to new images.
 - [ ] 5.6 Run `docker pull ghcr.io/timswinkels/mise-devcontainer:ubuntu` first, so that the local test image is not used. Then start `examples/basic` on Tim's Mac. Verify that `jq --version` works and the container reports `aarch64`.
