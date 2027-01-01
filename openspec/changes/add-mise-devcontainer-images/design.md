@@ -121,7 +121,7 @@ The image does not trust any project in advance, and it does not make mise stric
 - Each job uploads one artifact with a unique name, `digests-<distro>-<arch>`. It holds the image digest and the distro version. Do not use job outputs, because matrix jobs overwrite them. The final job stops if it does not have 6 digests.
 - One final job waits for all six, then creates the tags with `docker buildx imagetools create`. This gives the "all or nothing" behavior.
 - `publish.yml` uses one `concurrency` group and does not cancel a run in progress.
-- Before the final job creates tags, it checks that its commit is still the latest on `main` and that no newer run of `publish.yml` on `main` has succeeded. Otherwise it skips tagging and prints a notice. The second check is needed because weekly runs can share a commit.
+- Before the final job creates tags, it checks that its commit is still the latest on `main` and that no newer run of `publish.yml` on `main` has completed, whatever its result. Otherwise it skips tagging and prints a notice. The second check is needed because weekly runs can share a commit, and a run that failed can have moved some tags.
 - No layer cache is saved or restored. Each job starts on an empty runner, so no old package layer is reused. Build with `--pull`.
 - Pushing by digest needs a `docker-container` builder, which cannot see locally loaded images. The step that runs `test/devcontainer.sh` therefore sets `BUILDX_BUILDER: default`. Set this in the workflow, not in the script, because Colima uses another builder name.
 - A failed run can leave images without a tag in the registry. They do no harm.
@@ -175,6 +175,6 @@ The work is done on a Mac with Colima, and the checks run on Linux.
 - **Fedora 45 security support ends on 8 December 2027** → Move to the next version by hand before that date. After the move, `fedora-45` is no longer rebuilt. The README says so and lists the end date of each distro version.
 - **Many official dev container features support only apt**, including the GitHub CLI feature → Tests on Fedora use a feature that supports dnf. The README explains the limit.
 - **A feature's start script that needs root or `sudo` fails**, so its service does not start, as with `sshd` → The README explains two ways around it and what they cost.
-- **Docker Hub limits anonymous downloads** → Rerun a failed job only if no newer run has published. Otherwise start a manual run. If it happens often, use the Amazon ECR mirror of the official images.
+- **Docker Hub limits anonymous downloads** → Rerun a failed job only if no newer run has completed. Otherwise start a manual run. If it happens often, use the Amazon ECR mirror of the official images.
 - **A volume filled under one user ID is not writable after the ID changes** → This can happen on Linux hosts only. The README explains it.
 - **Some features and editors expect tools that are not in the image**, such as `su` on Fedora → Users add them with a feature or a Dockerfile. The README lists what is left out.
