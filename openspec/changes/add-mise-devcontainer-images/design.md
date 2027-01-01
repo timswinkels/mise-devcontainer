@@ -170,7 +170,7 @@ The work is done on a Mac with Colima, and the checks run on Linux.
 - **ARM64 has only been run as a prototype** → Wave 1 runs the real tests on Tim's Mac, and the labeled build of the first pull request runs them on ARM64 runners.
 - **GitHub turns off scheduled workflows in public repositories after 60 days without activity** → Merging Dependabot pull requests counts as activity. The README explains how to turn the schedule back on.
 - **New GitHub packages start as private** → Group 5 includes a manual step to make the package public.
-- **Updates make an image grow until its base image is renewed** → On 1 January 2027 the amd64 downloads were 185 MB (Ubuntu), 159 MB (Debian) and 189 MB (Fedora). Over the limit of 200 MB, the size check fails and no tag changes. Then wait for a new base image, or raise the limit.
+- **Updates make an image grow until its base image is renewed** → On 1 January 2027 the amd64 downloads were 171 MB (Ubuntu), 145 MB (Debian) and 176 MB (Fedora). Over the limit of 200 MB, the size check fails and no tag changes. Then wait for a new base image, or raise the limit.
 - **Mise releases often** → Weekly checks limit the number of pull requests.
 - **Fedora 45 security support ends on 8 December 2027** → Move to the next version by hand before that date. After the move, `fedora-45` is no longer rebuilt. The README says so and lists the end date of each distro version.
 - **Many official dev container features support only apt**, including the GitHub CLI feature → Tests on Fedora use a feature that supports dnf. The README explains the limit.
