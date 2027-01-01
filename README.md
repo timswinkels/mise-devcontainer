@@ -195,7 +195,7 @@ docker pull ghcr.io/timswinkels/mise-devcontainer:ubuntu
 Pushing and merging start no builds.
 
 - **Test a pull request:** add the label `build`. All six combinations of distro and architecture are built and tested, and nothing is published. To test again after a new push, remove the label and add it again.
-- **Publish:** `publish.yml` runs every week. To publish now, start it by hand on `main` from the Actions tab. Don't rerun an older run for this: it changes no tags once a newer run has completed.
+- **Publish:** `publish.yml` runs every week. To publish now, start it by hand on `main` from the Actions tab. Don't rerun an older run for this: it changes no tags once a newer run has completed. A cancelled run counts as completed, so if you cancel a waiting run, the run before it doesn't publish either.
 - **No new images:** if one of the six builds fails, no tag changes. That also happens when a package list can't be downloaded or an image gets larger than the limit in `test/smoke.sh`.
 - **Schedule turned off:** GitHub turns off scheduled workflows after 60 days without activity in the repository. Turn it back on in the Actions tab by selecting the publish workflow and choosing **Enable workflow**.
 
