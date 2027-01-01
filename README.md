@@ -42,7 +42,7 @@ All tags are on `ghcr.io/timswinkels/mise-devcontainer`.
 | Fedora 45 | `fedora` | `fedora-45` | 8 December 2027 |
 
 - A rolling tag moves to a newer distro version when the maintainers choose to. A version tag stays on its distro version.
-- Both get rebuilt every week.
+- Both get rebuilt every week, but a version tag only while its version is in this table. After a move to a newer version, even before distro support ends, the old tag stays available but gets no more updates, including security updates.
 - To pin one build, use a dated tag such as `ubuntu-26.04-20270105.12.1` (date, run number, attempt). It is never reused.
 - There is no `latest` tag. You choose the distro.
 
@@ -177,7 +177,7 @@ With it, mise trusts no project by itself. It refuses an untrusted `mise.toml` w
 
 - All images are rebuilt, tested and published every week, from the current base images. The Ubuntu and Debian builds also install all waiting updates that don't remove a package. The Fedora build installs the updates that Fedora marks as security updates.
 - New versions of mise and the GitHub Actions arrive as pull requests. Nothing is merged automatically.
-- New distro versions are added by hand.
+- Maintainers choose new distro versions by hand. A new version replaces the old one, whose version tag is then no longer rebuilt.
 
 Your computer keeps the image it already has. To get the newest one, pull the tag and then rebuild your container:
 

@@ -170,7 +170,7 @@ The work is done on a Mac with Colima, and the checks run on Linux.
 - **GitHub turns off scheduled workflows in public repositories after 60 days without activity** → Merging Dependabot pull requests counts as activity. The README explains how to turn the schedule back on.
 - **New GitHub packages start as private** → Group 5 includes a manual step to make the package public.
 - **Mise releases often** → Weekly checks limit the number of pull requests.
-- **Fedora 45 security support ends on 8 December 2027** → Move to the next version by hand before that date. The README lists the end date of each distro version.
+- **Fedora 45 security support ends on 8 December 2027** → Move to the next version by hand before that date. After the move, `fedora-45` is no longer rebuilt. The README says so and lists the end date of each distro version.
 - **Many official dev container features support only apt**, including the GitHub CLI feature → Tests on Fedora use a feature that supports dnf. The README explains the limit.
 - **A feature's start script that needs root or `sudo` fails**, so its service does not start, as with `sshd` → The README explains two ways around it and what they cost.
 - **Docker Hub limits anonymous downloads** → Rerun a failed job only if no newer run has published. Otherwise start a manual run. If it happens often, use the Amazon ECR mirror of the official images.

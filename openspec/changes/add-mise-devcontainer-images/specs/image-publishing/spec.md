@@ -1,6 +1,6 @@
 ## Purpose
 
-Defines how the images are tested, tagged, published and kept up to date, so that users can trust that a tag works and receives security updates.
+Defines how the images are tested, tagged, published and kept up to date, so that users can trust that a tag works and that the tags of the current distro versions receive security updates.
 
 ## ADDED Requirements
 
@@ -89,12 +89,19 @@ Each image SHALL have a rolling distro tag, a distro version tag, and a dated ta
 
 ### Requirement: Weekly security rebuild
 
-Images SHALL be rebuilt, tested and published at least weekly from the current base images. Each build SHALL also install the updates that are waiting for the base image. On Ubuntu and Debian these are all updates that do not remove a package. On Fedora these are the updates that Fedora marks as security updates.
+Images for the current version of each distro, which is the one the repository builds, SHALL be rebuilt, tested and published at least weekly from the current base images. Each build SHALL also install the updates that are waiting for the base image. On Ubuntu and Debian these are all updates that do not remove a package. On Fedora these are the updates that Fedora marks as security updates.
 
 #### Scenario: Scheduled run
 
 - **WHEN** the weekly schedule runs and all tests pass
-- **THEN** the rolling and version tags point to newly built images
+- **THEN** the rolling tags and the version tags of the current distro versions point to newly built images
+
+#### Scenario: Move to a new distro version
+
+- **GIVEN** maintainers have replaced Fedora 45 with Fedora 46
+- **WHEN** a run publishes the Fedora 46 image
+- **THEN** the tags `fedora` and `fedora-46` point to that image
+- **AND** `fedora-45` still points to its last image and is not rebuilt
 
 #### Scenario: Base image lacks an update
 
